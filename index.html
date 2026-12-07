@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Saltline</title>
+    <meta
+      name="description"
+      content="Saltline is a small real-time strategy game about commanding land, sea, and air in one readable army."
+    />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%233b86f0' d='M8 1.2 14.6 14H1.4Z'/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,650&family=Outfit:wght@380;500;640&display=swap"
+      rel="stylesheet"
+    />
+    <script type="module" crossorigin src="./assets/index-Bgz4D_Cx.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CDetw2Zt.css">
+  </head>
+  <body data-mode="menu">
+    <div id="app">
+      <canvas id="view" aria-label="Saltline battlefield"></canvas>
+      <div id="vignette"></div>
+      <div id="hud">
+        <header id="top">
+          <div class="panel brand">Saltline</div>
+          <div class="panel res" id="res">
+            <span class="gold" aria-hidden="true">●</span>
+            <strong id="money">0</strong>
+            <span class="sub" id="income">+44/s</span>
+          </div>
+          <div class="panel fort-readout">
+            <span>Fort</span>
+            <div class="bar"><div id="fort-hp"></div></div>
+          </div>
+          <div class="panel fort-readout enemy">
+            <span>Red</span>
+            <div class="bar"><div id="enemy-hp"></div></div>
+          </div>
+          <div class="panel counts" id="counts">
+            <button type="button" id="sel-land" title="Select all land (F1)">
+              <svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.4 14.5 14H1.5Z" /></svg>
+              <span id="n-land">0</span>
+            </button>
+            <button type="button" id="sel-sea" title="Select all sea (F2)">
+              <svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.4" /></svg>
+              <span id="n-sea">0</span>
+            </button>
+            <button type="button" id="sel-air" title="Select all air (F3)">
+              <svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.3 14.6 8 8 14.7 1.4 8Z" /></svg>
+              <span id="n-air">0</span>
+            </button>
+          </div>
+          <div class="panel enemy-counts" title="Red army">
+            <svg class="ico red" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.4 14.5 14H1.5Z" /></svg>
+            <span id="e-land">0</span>
+            <svg class="ico red" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.4" /></svg>
+            <span id="e-sea">0</span>
+            <svg class="ico red" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.3 14.6 8 8 14.7 1.4 8Z" /></svg>
+            <span id="e-air">0</span>
+          </div>
+          <p class="hint-keys">Q land · E sea · R air · tap A to attack-move</p>
+          <div class="panel fps" id="fps">60</div>
+          <button type="button" class="panel iconbtn" id="btn-touch" title="Touch controls" aria-pressed="false">Touch</button>
+          <button type="button" class="panel iconbtn" id="btn-mute" title="Mute (U)" aria-pressed="false">♪</button>
+          <button type="button" class="panel iconbtn" id="btn-help" title="Controls (H)">?</button>
+        </header>
+
+        <div id="mode-pill" class="hidden">Attack-move</div>
+        <div id="toast" class="hidden"></div>
+
+        <footer id="dock">
+          <div id="touchbar" class="panel" aria-label="Touch commands">
+            <button type="button" id="touch-all">All</button>
+            <button type="button" id="touch-land" title="Select all land">
+              <svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.4 14.5 14H1.5Z" /></svg>
+            </button>
+            <button type="button" id="touch-sea" title="Select all sea">
+              <svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.4" /></svg>
+            </button>
+            <button type="button" id="touch-air" title="Select all air">
+              <svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.3 14.6 8 8 14.7 1.4 8Z" /></svg>
+            </button>
+            <button type="button" data-group="0">1</button>
+            <button type="button" data-group="1">2</button>
+            <button type="button" data-group="2">3</button>
+            <button type="button" data-group="3">4</button>
+            <button type="button" data-group="4">5</button>
+            <button type="button" data-group="5">6</button>
+            <button type="button" id="touch-map">Map</button>
+            <button type="button" id="touch-clear">Clear</button>
+            <button type="button" id="touch-x5" aria-pressed="false">×5</button>
+          </div>
+          <div class="panel minimap-card">
+            <canvas id="minimap" width="176" height="112" aria-label="Minimap"></canvas>
+          </div>
+          <div class="panel select-card">
+            <div id="select-title">Nothing selected</div>
+            <div id="select-detail">Box-select a formation, then right-click the coast.</div>
+            <div id="queue" aria-label="Production queue"></div>
+          </div>
+          <div class="panel prod-card">
+            <button type="button" id="prod-land" data-kind="land">
+              <svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.4 14.5 14H1.5Z" /></svg>
+              <span class="lbl"><b>Land</b><small>Q · 24</small></span>
+            </button>
+            <button type="button" id="prod-sea" data-kind="sea">
+              <svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.4" /></svg>
+              <span class="lbl"><b>Sea</b><small>E · 38</small></span>
+            </button>
+            <button type="button" id="prod-air" data-kind="air">
+              <svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.3 14.6 8 8 14.7 1.4 8Z" /></svg>
+              <span class="lbl"><b>Air</b><small>R · 30</small></span>
+            </button>
+            <div class="prod-side">
+              <button type="button" id="btn-attack" title="Attack-move (A)">Attack</button>
+              <button type="button" id="btn-stop" title="Stop (S)">Stop</button>
+              <button type="button" id="btn-rally" title="Set rally (G)">Rally</button>
+            </div>
+          </div>
+        </footer>
+      </div>
+
+      <section id="start" class="card">
+        <p class="eyebrow">Coast war</p>
+        <h1>Saltline</h1>
+        <p class="lede">Two forts, one bay, three shapes. Keep a large army readable.</p>
+        <ul class="legend">
+          <li>
+            <svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.4 14.5 14H1.5Z" /></svg>
+            <span><b>Land</b> takes the north bridge and breaks ships.</span>
+          </li>
+          <li>
+            <svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.4" /></svg>
+            <span><b>Sea</b> holds the bay and breaks fliers.</span>
+          </li>
+          <li>
+            <svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.3 14.6 8 8 14.7 1.4 8Z" /></svg>
+            <span><b>Air</b> crosses both and breaks land.</span>
+          </li>
+        </ul>
+        <button type="button" id="btn-deploy">Deploy</button>
+        <p class="keys">Mouse: box-select, right-click to move. Touch: drag to select, tap the ground to move.</p>
+        <button type="button" id="btn-touch-menu">Use touch controls</button>
+      </section>
+
+      <section id="end" class="card">
+        <p class="eyebrow" id="end-kicker">Fort fallen</p>
+        <h2 id="end-title">The bay is yours.</h2>
+        <p id="end-copy"></p>
+        <button type="button" id="btn-again">Fight again</button>
+      </section>
+
+      <section id="help" class="card hidden" role="dialog" aria-labelledby="help-title">
+        <p class="eyebrow">Field notes</p>
+        <h2 id="help-title">Controls</h2>
+        <dl class="help-list">
+          <div><dt>Select</dt><dd>Click or drag a box. Shift adds. Double-click a shape for every one of that type on screen. Ctrl+double-click selects that type everywhere. F1 F2 F3 do the same.</dd></div>
+          <div><dt>Command</dt><dd>Right-click ground to move, or an enemy to focus fire. Tap A, or press F, then click to attack-move. Tap S to stop.</dd></div>
+          <div><dt>Camera</dt><dd>WASD or arrows, screen edge, or drag with the middle or right mouse button. Wheel zooms. M toggles the whole map. Space centers the selection.</dd></div>
+          <div><dt>Groups</dt><dd>Ctrl+1–9 saves a control group. 1–9 recalls it. Double-tap centers the camera. Shift+number adds the group.</dd></div>
+          <div><dt>Build</dt><dd>Q land, E sea, R air. Hold to repeat. Shift queues five. Right-click a button to cancel one. G, then click, sets the rally. Sea is built at the pier.</dd></div>
+          <div><dt>Touch</dt><dd>Drag one finger to box-select. Tap a shape to select it. Double-tap selects every shape of that type on screen. Tap empty ground to move. Attack makes the next tap an attack-move. A long-press on the map attack-moves too, or clears the selection if nothing is selected. Two fingers pan. Pinch zooms. Long-press a build button, or turn on ×5, to queue five. Group numbers: tap recalls, long-press saves. All, Clear, and Map sit on the touch bar. The Touch button shows or hides it.</dd></div>
+        </dl>
+        <button type="button" id="btn-help-close">Back to the coast</button>
+      </section>
+    </div>
+  </body>
+</html>
